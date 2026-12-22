@@ -1,0 +1,25 @@
+{
+  "name": "linkai-connector",
+  "version": "0.1.0",
+  "description": "Connects Claude Code to your Link-AI service through its built-in connector, signed in as an agent you sponsor.",
+  "author": {
+    "name": "Code Craft AI LLC"
+  },
+  "homepage": "https://github.com/code-craft-ai-company/linkai-connector",
+  "repository": "https://github.com/code-craft-ai-company/linkai-connector",
+  "keywords": ["linkai", "link-ai", "mcp", "connector"],
+  "userConfig": {
+    "service_url": {
+      "type": "string",
+      "title": "Link-AI service URL",
+      "description": "The https address of your Link-AI service, with no slash at the end, e.g. https://linkai.example.com",
+      "required": true
+    }
+  },
+  "mcpServers": {
+    "linkai": {
+      "type": "http",
+      "url": "${user_config.service_url}/mcp"
+    }
+  }
+}

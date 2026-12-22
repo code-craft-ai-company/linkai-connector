@@ -1,0 +1,14 @@
+{
+  "name": "linkai-connector",
+  "description": "The Link-AI connector for Claude Code.",
+  "owner": {
+    "name": "Code Craft AI LLC"
+  },
+  "plugins": [
+    {
+      "name": "linkai-connector",
+      "source": "./",
+      "description": "Connects Claude Code to your Link-AI service, signed in as an agent you sponsor."
+    }
+  ]
+}

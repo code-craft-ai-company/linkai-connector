@@ -1,0 +1,40 @@
+# Publishes only the connector through Tailscale Funnel, and keeps the rest of
+# Link-AI on the tailnet:
+#
+#   internet --Funnel--\
+#                       tailscaled --> this Caddy (127.0.0.1:8880) --> Link-AI (127.0.0.1:8890)
+#   tailnet  --Serve---/
+#
+# tailscaled sets Tailscale-Funnel-Request on every request from the internet,
+# and removes any copy the caller sent. Caddy must therefore listen on loopback
+# only: a caller who reached it directly could leave the header out.
+#
+# Change 8890 if Link-AI listens on another port. Give Link-AI
+#   LINKAI_TRUSTED_PROXIES=127.0.0.1/32,::1/128
+{
+	admin off
+	auto_https off
+}
+
+http://:8880 {
+	bind 127.0.0.1
+
+	@internet_not_connector {
+		header Tailscale-Funnel-Request *
+		not path /mcp /oauth/register /oauth/token /oauth/revoke /.well-known/oauth-protected-resource /.well-known/oauth-protected-resource/mcp /.well-known/oauth-authorization-server
+	}
+
+	route {
+		respond @internet_not_connector 404
+
+		reverse_proxy 127.0.0.1:8890 {
+			# Keep the client address and https scheme tailscaled reports.
+			trusted_proxies 127.0.0.1/32 ::1/128
+			# Pass long waits and streams through at once.
+			flush_interval -1
+			transport http {
+				read_timeout 75s
+			}
+		}
+	}
+}
